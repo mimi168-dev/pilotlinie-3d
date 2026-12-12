@@ -69,7 +69,7 @@ select.btn{font:600 15px Barlow,sans-serif;max-width:220px;padding:0 10px}
 (async()=>{
 try{await Promise.race([Promise.all(['700 64px "Barlow Condensed"','600 32px Barlow','700 32px Barlow'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
 const LEG={
- ist:[['#7fb0ff','manuell oder gering automatisiert'],['#4f8ef7','gering teilautomatisiert'],['#2f63d0','teilautomatisiert'],['#173a8c','hochautomatisiert'],['#ff7a2f','Materialversorgung zu Fuß mit Laufweg'],['#e9eef2','Waschmaschine, wird Station für Station montiert'],['#d9534f','Nacharbeit']],
+ ist:[['#7fb0ff','manuell oder gering automatisiert'],['#4f8ef7','gering teilautomatisiert'],['#2f63d0','teilautomatisiert'],['#173a8c','hochautomatisiert'],['#ff7a2f','Materialversorgung zu Fuß mit Laufweg'],['#e9eef2','Waschmaschine, wird Station für Station montiert'],['#f2c230','ungesteuerter Puffer (schwarz-gelb)'],['#d9534f','Nacharbeit']],
  soll:[['#2f7be0','Station, Lösung steht auf dem Schild'],['#ff7a2f','AMR, Cobot und Hebehilfe'],['#f2c230','Logistikgang und Stapler'],['#3d7fd9','Supermarkt und Durchlaufregale'],['#2bd18a','gesteuerter Gerätepuffer'],['#9b7cff','Rollenbahn mit Gefälle zur Übergabe'],['#d9534f','Nacharbeit']]};
 const stage=document.getElementById('stage');
 let renderer=null;
@@ -270,7 +270,9 @@ function cart(g){const c=grp(0,0,.95,g);box(.7,.05,1.1,0x8a96a1,0,.32,0,c,STEEL)
  [-.3,.3].forEach(dx=>box(.03,.75,.03,0x8a96a1,dx,.35,-.55,c,STEEL));box(.66,.03,.03,0x8a96a1,0,1.08,-.55,c,STEEL);const load=grp(0,.37,0,c);rbox(.6,.4,.9,.03,0xd9dfe4,0,0,0,load,PLAST);return{c,load}}
 [[0,6],[1,5],[2,4],[3]].forEach((list,k)=>{const p=person(-10.5,TRZ,ist,'log',{gloves:true});const ct=cart(p);walkers.push({p,load:ct.load,list,k,per:24+k*2.5,ph:k*.29+.05})});
 postSign(areaTex('Laufwege Materialversorgung','4 Personen beliefern alle Stationen'),3.8,1.35,-5.5,-6.6,ist,1.8);
-tag('Ungesteuerte Puffer, vor dem Engpass je 2, danach je 1 Gerät',X(3)+2.5,2.9,-.2,ist,1.25);
+/* ungesteuerte Puffer: schwarz-gelbe Markierung auf dem Band */
+const hzT=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#f2c230';c.fillRect(0,0,w,h);c.fillStyle='#15191e';for(let i=-h;i<w+h;i+=32){c.beginPath();c.moveTo(i,h);c.lineTo(i+16,h);c.lineTo(i+16+h,0);c.lineTo(i+h,0);c.closePath();c.fill()}});
+for(let i=0;i<10;i++){box(1.7,.012,1.22,0xffffff,X(i)+2.5,.835,0,ist,{map:hzT,roughness:.6});[-.76,.76].forEach(z=>box(1.7,.2,.04,0xffffff,X(i)+2.5,.74,z,ist,{map:hzT,roughness:.6}))}
 function sackCart(p){const c=grp(0,0,.8,p);box(.05,1.2,.05,0x30363d,-.3,0,0,c,STEEL);box(.05,1.2,.05,0x30363d,.3,0,0,c,STEEL);box(.7,.04,.4,0x30363d,0,.05,.2,c,STEEL);[-.32,.32].forEach(dx=>hcyl(.1,.06,0x15191e,dx,.1,0,c,{},'x'));const d=washer(true);c.add(d);d.position.set(0,-.75,.25);return d}
 /* Vorhandene Technik im Ist (laut Case) */
 const HM={};
