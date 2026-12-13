@@ -70,7 +70,7 @@ select.btn{font:600 15px Barlow,sans-serif;max-width:220px;padding:0 10px}
 try{await Promise.race([Promise.all(['700 64px "Barlow Condensed"','600 32px Barlow','700 32px Barlow'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,2500))])}catch(e){}
 const LEG={
  ist:[['#7fb0ff','manuell oder gering automatisiert'],['#4f8ef7','gering teilautomatisiert'],['#2f63d0','teilautomatisiert'],['#173a8c','hochautomatisiert'],['#ff7a2f','Materialversorgung zu Fuß mit Laufweg'],['#e9eef2','Waschmaschine, wird Station für Station montiert'],['#f2c230','ungesteuerter Puffer (schwarz-gelb)'],['#d9534f','Nacharbeit']],
- soll:[['#2f7be0','Station, Lösung steht auf dem Schild'],['#ff7a2f','AMR, Cobot und Hebehilfe'],['#f2c230','Logistikgang und Stapler'],['#3d7fd9','Supermarkt und Durchlaufregale'],['#2bd18a','gesteuerter Gerätepuffer'],['#9b7cff','Rollenbahn mit Gefälle zur Übergabe'],['#d9534f','Nacharbeit']]};
+ soll:[['#ff7a2f','Schild oranges Feld: was neu ist'],['#2f63d0','Schild blaues Feld: Automatisierungsgrad'],['#ff7a2f','AMR, Cobot und Hebehilfe'],['#f2c230','Logistikgang und Stapler'],['#3d7fd9','Supermarkt und Durchlaufregale'],['#2bd18a','gesteuerter Gerätepuffer'],['#9b7cff','Rollenbahn mit Gefälle zur Übergabe'],['#d9534f','Nacharbeit']]};
 const stage=document.getElementById('stage');
 let renderer=null;
 const MOB=matchMedia('(pointer: coarse)').matches||innerWidth<900;
@@ -111,10 +111,10 @@ function zone(x,z,w,d,c,g,op=1){const m=new THREE.Mesh(new THREE.PlaneGeometry(w
 function stencil(text,x,z,size,g,col='#f2c230',rot=0){const t=canvasTex(512,128,(c,w,h)=>{c.font='700 92px "Barlow Condensed","Arial Narrow",Arial,sans-serif';c.fillStyle=col;c.textAlign='center';c.fillText(text,w/2,96)});const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size/4),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,.03,z);(g||scene).add(m);return m}
 
 /* Schilder */
-function signTex(code,name,chip,chipCol,head='#1f5fd1'){return canvasTex(1024,420,(c,w,h)=>{c.fillStyle='#f7f9fb';c.fillRect(0,0,w,h);c.fillStyle=head;c.fillRect(0,0,250,h);
+function signTex(code,name,chip,chipCol,head='#1f5fd1',chip2=null,chip2Col='#2f63d0'){const two=!!chip2;return canvasTex(1024,420,(c,w,h)=>{c.fillStyle='#f7f9fb';c.fillRect(0,0,w,h);c.fillStyle=head;c.fillRect(0,0,250,h);
  c.fillStyle='#fff';c.textAlign='center';c.font='700 150px "Barlow Condensed","Arial Narrow",Arial,sans-serif';c.fillText(code,125,262);
- c.textAlign='left';c.fillStyle='#14212b';let fs=96;c.font='700 '+fs+'px "Barlow Condensed","Arial Narrow",Arial,sans-serif';while(c.measureText(name).width>720&&fs>50){fs-=4;c.font='700 '+fs+'px "Barlow Condensed","Arial Narrow",Arial,sans-serif'}c.fillText(name,285,150);
- if(chip){c.font='600 54px Barlow,Arial,sans-serif';let tw=c.measureText(chip).width;let f2=54;while(tw>690&&f2>32){f2-=2;c.font='600 '+f2+'px Barlow,Arial,sans-serif';tw=c.measureText(chip).width}c.fillStyle=chipCol;const r=30,x=285,y=215,bw=tw+56,bh=96;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+bw,y,x+bw,y+bh,r);c.arcTo(x+bw,y+bh,x,y+bh,r);c.arcTo(x,y+bh,x,y,r);c.arcTo(x,y,x+bw,y,r);c.fill();c.fillStyle='#fff';c.fillText(chip,x+28,y+66)}
+ c.textAlign='left';c.fillStyle='#14212b';let fs=96;c.font='700 '+fs+'px "Barlow Condensed","Arial Narrow",Arial,sans-serif';while(c.measureText(name).width>720&&fs>50){fs-=4;c.font='700 '+fs+'px "Barlow Condensed","Arial Narrow",Arial,sans-serif'}c.fillText(name,285,two?118:150);
+ const pill=(txt,col,y,bh,fs0)=>{c.font='600 '+fs0+'px Barlow,Arial,sans-serif';let tw=c.measureText(txt).width;let f2=fs0;while(tw>690&&f2>32){f2-=2;c.font='600 '+f2+'px Barlow,Arial,sans-serif';tw=c.measureText(txt).width}c.fillStyle=col;const r=30,x=285,bw=tw+56;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+bw,y,x+bw,y+bh,r);c.arcTo(x+bw,y+bh,x,y+bh,r);c.arcTo(x,y+bh,x,y,r);c.arcTo(x,y,x+bw,y,r);c.fill();c.fillStyle='#fff';c.fillText(txt,x+28,y+bh*.69)};if(chip){if(two){pill(chip,chipCol,150,92,50);pill(chip2,chip2Col,264,92,50)}else pill(chip,chipCol,215,96,54)}
  c.strokeStyle='#c9d1d8';c.lineWidth=10;c.strokeRect(5,5,w-10,h-10)})}
 function areaTex(t1,t2,bg='#14212b'){return canvasTex(1024,360,(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);c.fillStyle='#f2c230';c.fillRect(0,0,w,22);c.fillStyle='#fff';c.textAlign='center';let fs=150;c.font='700 '+fs+'px "Barlow Condensed","Arial Narrow",Arial,sans-serif';while(c.measureText(t1).width>960&&fs>60){fs-=6;c.font='700 '+fs+'px "Barlow Condensed","Arial Narrow",Arial,sans-serif'}c.fillText(t1,w/2,t2?185:225);if(t2){c.font='600 62px Barlow,Arial,sans-serif';c.fillStyle='#c8d4de';c.fillText(t2,w/2,290)}})}
 function hangSign(tex,w,h,x,y,z,g,ry=0){const s=grp(x,y,z,g);s.rotation.y=ry;const mats=[M(0xc9d1d8),M(0xc9d1d8),M(0xc9d1d8),M(0xc9d1d8),new THREE.MeshStandardMaterial({map:tex,roughness:.6}),new THREE.MeshStandardMaterial({map:tex,roughness:.6})];
@@ -205,7 +205,9 @@ const ist=grp(0,0,0),soll=grp(0,0,0);
 const S=[['GB','Teileübernahme'],['BT','Bottich/Trommel'],['MA','Motor/Antrieb'],['KS','Kabel/Schläuche'],['EL','Elektronik'],['TF','Tür/Front'],['EF','Endmontage'],['DP','Dichtheitsprüfung'],['FP','Funktionsprüfung'],['KD','Kennzeichnung'],['UL','Übergabe']];
 const istCol=[0x7fb0ff,0x2f63d0,0x2f63d0,0x7fb0ff,0x4f8ef7,0x2f63d0,0x7fb0ff,0x173a8c,0x173a8c,0x2f63d0,0x7fb0ff];
 const istTxt=['gering automatisiert','teilautomatisiert','teilautomatisiert','manuell','gering teilautomatisiert','teilautomatisiert','manuell','hochautomatisiert','hochautomatisiert','teilautomatisiert','gering automatisiert'];
-const sollTxt=['Großteile direkt an der Linie','elektrische Hebehilfe','Cobot hält, Mensch schraubt vernetzt','digitale Werkerführung','Pick-by-Light','Cobot schraubt, Mensch setzt an','geführte Sichtprüfung','vernetzt, Zustandsüberwachung','vernetzt, Prüfprogramm per ID','Etikettendruck','Rollenbahn zur Verpackung'];
+const sollTxt=['Produkt-ID-Etikett aufs Gehäuse','elektrische Hebehilfe','Cobot hält, Mensch schraubt vernetzt','digitale Werkerführung','Pick-by-Light','Cobot schraubt, Mensch setzt an','geführte Sichtprüfung','vernetzt, Zustandsüberwachung','vernetzt, Prüfprogramm per ID','Etikettendruck','Rollenbahn zur Verpackung'];
+const sollLvl=['gering automatisiert','teilautomatisiert, elektrisch','kollaborativ mit Cobot','manuell mit Assistenz','manuell mit Assistenz','kollaborativ mit Cobot','manuell mit Assistenz','hochautomatisiert, vernetzt','hochautomatisiert, vernetzt','teilautomatisiert'];
+const sollLvlCol=['#5b8fd9','#2f63d0','#1f4fb0','#3f7fe6','#3f7fe6','#1f4fb0','#3f7fe6','#173a8c','#173a8c','#2f63d0'];
 const chipI=['#5b8fd9','#2f63d0','#2f63d0','#5b8fd9','#3f7fe6','#2f63d0','#5b8fd9','#173a8c','#173a8c','#2f63d0','#5b8fd9'];
 const aprons=[];const lamps=[];const heads=[];
 function bench(x,i,par){const g=grp(x,0,1.75,par);[[-1.75,-.5],[1.75,-.5],[-1.75,.5],[1.75,.5]].forEach(p=>{box(.06,.86,.06,0xc9d1d8,p[0],0,p[1],g,ALU)});box(3.6,.05,1.1,0xb8c2cb,0,.25,0,g,ALU);
@@ -227,7 +229,7 @@ S.forEach((s,i)=>{const x=X(i);
   blob(5,3.6,x,0);aprons.push(cab.children[0])}
  else if(i===0||i===1||i===10){const ph=new THREE.Mesh(new THREE.BoxGeometry(.01,.01,.01),M(0x2f63d0));ph.visible=false;scene.add(ph);aprons.push(ph)}
  else bench(x,i);
- const sI=signTex(s[0],s[1],istTxt[i],chipI[i]);const sS=signTex(s[0],i===9?'Kennzeichnung + Übergabe':s[1],sollTxt[i],i===7||i===8?'#1f4fb0':'#ff7a2f');
+ const sI=signTex(s[0],s[1],istTxt[i],chipI[i]);const sS=signTex(s[0],i===9?'Kennzeichnung + Übergabe':s[1],sollTxt[i],'#ff7a2f','#1f5fd1',sollLvl[i],sollLvlCol[i]);
  hangSign(sI,4.5,1.85,x,4.7,-1.0,ist);if(i<10)hangSign(sS,4.5,1.85,x,4.7,-1.0,soll)});
 
 /* ---------- Gemeinsam: Lager, Versand, Teamleitung ---------- */
@@ -260,7 +262,7 @@ function tlDesk(g,digital){const d=grp(-6.2,0,5.8,g);rbox(2,.05,1,.02,0xd8c3a5,0
 
 /* ---------- IST ---------- */
 const istPeople=[],walkers=[];
-const istMA=[0,0,2,2,1,2,1,0,1,1,0];
+const istMA=[0,0,2,2,1,2,1,0,0,1,0];
 istMA.forEach((n,i)=>{for(let k=0;k<n;k++){const p=person(X(i)+(n>1?(k?.85:-.85):(i===8?-2.4:0)),2.85,ist);p.rotation.y=Math.PI;istPeople.push(p)}});
 const tlIst=tlDesk(ist,false);
 for(let i=0;i<7;i++){const g=grp(X(i)-1,0,-1.45,ist);for(let k=0;k<3+(i%2);k++)carton(.5,.35,.4,(k%2)*.55,Math.floor(k/2)*.36,0,g)}
@@ -273,6 +275,11 @@ postSign(areaTex('Laufwege Materialversorgung','4 Personen beliefern alle Statio
 /* ungesteuerte Puffer: schwarz-gelbe Markierung auf dem Band */
 const hzT=canvasTex(256,64,(c,w,h)=>{c.fillStyle='#f2c230';c.fillRect(0,0,w,h);c.fillStyle='#15191e';for(let i=-h;i<w+h;i+=32){c.beginPath();c.moveTo(i,h);c.lineTo(i+16,h);c.lineTo(i+16+h,0);c.lineTo(i+h,0);c.closePath();c.fill()}});
 for(let i=0;i<10;i++){box(1.7,.012,1.22,0xffffff,X(i)+2.5,.835,0,ist,{map:hzT,roughness:.6});[-.76,.76].forEach(z=>box(1.7,.2,.04,0xffffff,X(i)+2.5,.74,z,ist,{map:hzT,roughness:.6}))}
+function liftCart(p){const c=grp(0,0,.95,p);box(.9,.05,.8,0x30363d,0,.1,0,c,STEEL);[[-.38,-.33],[.38,-.33],[-.38,.33],[.38,.33]].forEach(q=>hcyl(.06,.05,0x15191e,q[0],.06,q[1],c,{},'x'));
+ [-.3,.3].forEach(dx=>{const a=box(.04,.04,.95,0xff7a2f,dx,.45,0,c,PLAST);a.rotation.x=.72;const b=box(.04,.04,.95,0xff7a2f,dx,.45,0,c,PLAST);b.rotation.x=-.72});
+ box(.9,.04,.8,0x5b6570,0,.77,0,c,STEEL);for(let k=0;k<6;k++)hcyl(.025,.82,0xc9d1d8,0,.81,-.32+k*.128,c,ALU,'x');
+ [-.4,.4].forEach(dx=>box(.04,.5,.04,0x30363d,dx,.8,-.42,c,STEEL));box(.84,.04,.04,0x30363d,0,1.3,-.42,c,STEEL);
+ const d=washer(true);c.add(d);d.position.set(0,.0,.02);return d}
 function sackCart(p){const c=grp(0,0,.8,p);box(.05,1.2,.05,0x30363d,-.3,0,0,c,STEEL);box(.05,1.2,.05,0x30363d,.3,0,0,c,STEEL);box(.7,.04,.4,0x30363d,0,.05,.2,c,STEEL);[-.32,.32].forEach(dx=>hcyl(.1,.06,0x15191e,dx,.1,0,c,{},'x'));const d=washer(true);c.add(d);d.position.set(0,-.75,.25);return d}
 /* Vorhandene Technik im Ist (laut Case) */
 const HM={};
@@ -287,24 +294,24 @@ const gbIst=person(X(0)+.5,-1.2,ist);gbIst.rotation.y=-.3;istPeople.push(gbIst);
 tag('Handscanner',X(4)-1.3,2.4,2.1,ist,.7);
 {const pr=grp(X(9)-1.1,.89,1.6,ist);rbox(.45,.28,.4,.03,0xe6edf2,0,0,0,pr,PLAST);box(.25,.01,.22,0xffffff,0,.28,.25,pr);const s=grp(X(9)+.6,.89,2.1,ist);rbox(.1,.05,.22,.02,0x15191e,0,0,0,s);box(.05,.02,.04,0xff2a2a,0,.05,.09,s,{emissive:0xff2a2a,emissiveIntensity:1.2})}
 tag('Etikettendrucker, Daten teils manuell',X(9)-.3,2.6,1.6,ist,.7);
-const pU=[[X(10)+1.2,3.3],[61.2,3.3]];paint(pU[0][0],3.3,61.2,3.3,0xff7a2f,ist,.5,.12);
+const pU=[[56.65,1.6],[56.65,3.3],[61.2,3.3]];paint(56.65,1.6,56.65,3.3,0xff7a2f,ist,.5,.12);paint(56.65,3.3,61.2,3.3,0xff7a2f,ist,.5,.12);
 const sk=person(pU[0][0],3.3,ist);tag('Übergabe, Gerät per Sackkarre zum Versand',0,2.45,0,sk,.6);const skc=grp(0,0,.8,sk);box(.05,1.2,.05,0x30363d,-.3,0,0,skc,STEEL);box(.05,1.2,.05,0x30363d,.3,0,0,skc,STEEL);box(.7,.04,.4,0x30363d,0,.05,.2,skc,STEEL);[-.32,.32].forEach(dx=>hcyl(.1,.06,0x15191e,dx,.1,0,skc,{},'x'));
 const skd=washer(true);skc.add(skd);skd.position.set(0,-.75,.25);walkers.push({p:sk,load:skd,pts:pU,per:9,ph:0});
 {const ht=grp(56.65,0,0,ist);box(.95,.06,.95,0x5b6570,0,0,0,ht,STEEL);[-.38,.38].forEach(dx=>{[.5,-.5].forEach(r=>{const m=box(.06,.05,1.0,0x8a96a1,dx,.235,0,ht,STEEL);m.rotation.x=r})});rbox(1.0,.06,1.0,.02,0xf2c230,0,.47,0,ht,PLAST)}
 tag('Hubtisch senkt das Gerät ab',56.65,1.7,0,ist,.6);
 const naI=grp(2,0,12,ist);zone(2,12,7,3.6,0x7a2e2b,ist,.55);paint(-1.5,10.2,5.5,10.2,0xd9534f,ist);paint(-1.5,13.8,5.5,13.8,0xd9534f,ist);
 {const b=grp(0,0,0,naI);rbox(2.6,.05,1.2,.02,0x9fa9b2,0,.86,0,b);[[-1.2,-.5],[1.2,-.5],[-1.2,.5],[1.2,.5]].forEach(p=>box(.06,.86,.06,0xc9d1d8,p[0],0,p[1],b,ALU));const w=washer(true);b.add(w);w.position.set(-.5,.06,0);w.userData.P.front.visible=false;box(.3,.1,.2,0xd9302c,.8,.91,.1,b)}
-const pN=[[X(7),3.3],[X(7),12],[5.4,12]];pN.slice(0,-1).forEach((a,j)=>paint(a[0],a[1],pN[j+1][0],pN[j+1][1],0xff7a2f,ist,.5,.12));
-{const p=person(X(7),3.3,ist,'log');walkers.push({p,load:sackCart(p),both:true,pts:pN,per:40,ph:.4})}
+const pN=[[X(8)-2.4,2.85],[X(7),3.3],[X(7),12],[5.4,12]];pN.slice(0,-1).forEach((a,j)=>paint(a[0],a[1],pN[j+1][0],pN[j+1][1],0xff7a2f,ist,.5,.12));
+{const p=person(X(8)-2.4,2.85,ist);walkers.push({p,load:liftCart(p),both:true,pts:pN,per:80,ph:.4,dwell:.5})}
 postSign(areaTex('Nacharbeit','weit von der Prüfung entfernt','#7a2e2b'),4.2,1.45,2,13.6,ist,1.2);
 
 /* ---------- SOLL ---------- */
 const sollPeople=[];
-const sollMA=[0,0,1,2,1,1,0,0,1,1,0];
+const sollMA=[0,0,1,2,1,1,0,0,0,1,0];
 sollMA.forEach((n,i)=>{for(let k=0;k<n;k++){const p=person(X(i)+(n>1?(k?.85:-.85):(i===8?-2.4:0)),2.85,soll);p.rotation.y=Math.PI;sollPeople.push(p)}});
 const tlSoll=tlDesk(soll,true);
 const insp=person(X(6),2.85,soll);insp.rotation.y=Math.PI;
-{const p=person(X(7),3.3,soll,'log');walkers.push({p,load:sackCart(p),both:true,pts:[[X(7),3.3],[X(7),10.4]],per:14,ph:.2})}
+{const p=person(X(8)-2.4,2.85,soll);walkers.push({p,load:liftCart(p),both:true,pts:[[X(8)-2.4,2.85],[X(7),3.3],[X(7),10.4]],per:40,ph:.2,dwell:.65})}
 zone(21.5,-5.9,63,3,0x3d4650,soll,.8);paint(-10,-4.4,53,-4.4,0xf2c230,soll,0,.14);paint(-10,-7.4,53,-7.4,0xf2c230,soll,0,.14);
 postSign(areaTex('Logistikgang','Stapler und AMR'),3.8,1.35,-6,-8.8,soll,1.8);
 /* Supermarkt mit Durchlaufregalen */
@@ -355,7 +362,7 @@ const tech=grp(0,0,0,soll);
 const hb=grp(X(1)-1.95,0,-1.3,tech);box(.6,.06,.6,0x5b6570,0,0,0,hb,STEEL);cyl(.13,3.4,0x8a96a1,0,.06,0,hb,STEEL);rbox(.36,.36,.36,.04,0xff7a2f,0,3.0,0,hb,PLAST);
 const jib=grp(0,3.25,0,hb);box(2.5,.16,.12,0xf2c230,1.15,0,0,jib,PLAST);box(2.5,.04,.24,0xf2c230,1.15,-.08,0,jib,PLAST);box(2.5,.04,.24,0xf2c230,1.15,.12,0,jib,PLAST);
 const hoist=grp(2.05,-.1,0,jib);rbox(.34,.3,.3,.04,0xff7a2f,0,-.3,0,hoist,PLAST);const cable=cyl(.012,1,0x111,0,-1.3,0,hoist);const grip=grp(0,-1.4,0,hoist);rbox(.7,.08,.7,.02,0x30363d,0,0,0,grip,STEEL);[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]].forEach(p=>cyl(.07,.08,0x15191e,p[0],-.08,p[1],grip));
-tag('elektrische Hebehilfe',X(1)-1.0,3.6,-1.0,tech,.7);
+tag('elektrische Hebehilfe hebt, Mitarbeiter führt',X(1)-1.0,3.6,-1.0,tech,.7);
 const btSoll=person(X(1)+.3,1.1,soll);btSoll.rotation.y=Math.PI;mat(X(1)+.3,1.3,soll);
 const gbSoll=person(-1.6,.2,soll);gbSoll.rotation.y=Math.PI/2;sollPeople.push(gbSoll);mat(-1.6,.2,soll,Math.PI/2);
 const mk=(x,z)=>{};monitor('wf',1.0,.6,X(3)+1.0,1.95,1.3,tech);tag('Werkerführung',X(3)+1.0,3.35,1.3,tech,.8);
@@ -371,7 +378,7 @@ function cobot(x){const g=grp(x,.89,1.15,soll);cyl(.16,.04,0x30363d,0,0,0,g,STEE
  const a1=grp(0,.08,0,j1);cyl(.065,.75,0xd9dde1,0,0,0,a1,{roughness:.35});hcyl(.095,.2,0xd9dde1,0,.78,0,a1,{roughness:.35},'z');hcyl(.1,.04,0x2f5fa8,0,.78,.12,a1,PLAST,'z');
  const a2=grp(0,.78,0,a1);cyl(.055,.6,0xd9dde1,0,0,0,a2,{roughness:.35});const w=grp(0,.62,0,a2);hcyl(.07,.14,0xd9dde1,0,0,0,w,{roughness:.35},'x');cyl(.06,.12,0xd9dde1,0,.06,0,w,{roughness:.35});
  const gr=grp(0,.2,0,w);rbox(.22,.08,.12,.02,0x30363d,0,0,0,gr,STEEL);[-.08,.08].forEach(d=>box(.03,.16,.08,0x30363d,d,.06,0,gr,STEEL));return{j1,a1,a2}}
-const cobots=[cobot(X(2)+1.25),cobot(X(5)+1.25)];tag('Cobot',X(2)+1.25,3.0,1.15,soll,.6);tag('Cobot',X(5)+1.25,3.0,1.15,soll,.6);
+const cobots=[cobot(X(2)+1.25),cobot(X(5)+1.25)];tag('Cobot holt und hält Motor',X(2)+1.25,3.0,1.15,soll,.6);tag('Cobot schraubt Tür',X(5)+1.25,3.0,1.15,soll,.6);
 function amr(){const g=grp(0,0,0,soll);rbox(1.6,.34,1.0,.06,0x3a434d,0,.06,0,g,{roughness:.4});rbox(1.62,.12,1.02,.04,0xff7a2f,0,.3,0,g,PLAST);box(1.64,.05,1.04,0x15191e,0,.08,0,g);
  [[.72,.42],[-.72,-.42]].forEach(p=>cyl(.07,.1,0x15191e,p[0],.4,p[1],g));const ls=box(1.4,.025,.02,0x2bd18a,0,.22,.51,g);ls.material=new THREE.MeshStandardMaterial({color:0x111111,emissive:new THREE.Color(0x2bd18a),emissiveIntensity:1.2});
  const rk=grp(0,.43,0,g);[[-.6,-.4],[.6,-.4],[-.6,.4],[.6,.4]].forEach(p=>box(.04,.7,.04,0x8a96a1,p[0],0,p[1],rk,STEEL));box(1.25,.04,.85,0x8a96a1,0,.35,0,rk,STEEL);box(1.25,.04,.85,0x8a96a1,0,.7,0,rk,STEEL);klt(-.3,.39,0,rk,0x2f6fbf);klt(.3,.39,0,rk,0xff7a2f);klt(0,.04,0,rk,0x5b6570);
@@ -446,7 +453,8 @@ function frame(now){const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;
  acc+=dt;fcount++;if(acc>2){const f=fcount/acc;acc=0;fcount=0;if(f<28&&pr>(MOB?.75:1)){pr=Math.max(MOB?.75:1,pr-.25);renderer.setPixelRatio(pr);resize()}}
  if(mv>0&&mv<1)bcv.offset.x-=dt*(mode==='soll'?1.8:.6);
  heads.forEach(h=>{const down=mv===0&&fr>.15&&fr<.55;h.hd.position.y=2.6-(down?Math.sin((fr-.15)/.4*Math.PI)*.55:0)});
- walkers.forEach(w=>{const pg=ping(tm,w.per,w.ph);if(w.list){const cyc=Math.floor(tm/w.per+w.ph);const st=w.list[cyc%w.list.length];const zz=TRZ-.38*w.k+.55;w.pts=[[-10.5,zz],[X(st),zz],[X(st),-2.1]];w.load.children[0].material=M(MATC[st],PLAST)}
+ walkers.forEach(w=>{if(w.dwell){const s0=((tm/w.per+w.ph)%1+1)%1;const cg=w.load.parent;if(s0<w.dwell){w.p.position.x=w.pts[0][0];w.p.position.z=w.pts[0][1];w.p.rotation.y=Math.PI;cg.visible=false;anim(w.p,tm,'work');return}cg.visible=true}
+ const pg=w.dwell?(q=>({u:q<.5?q*2:2-q*2,back:q>=.5}))(((((tm/w.per+w.ph)%1+1)%1)-w.dwell)/(1-w.dwell)):ping(tm,w.per,w.ph);if(w.list){const cyc=Math.floor(tm/w.per+w.ph);const st=w.list[cyc%w.list.length];const zz=TRZ-.38*w.k+.55;w.pts=[[-10.5,zz],[X(st),zz],[X(st),-2.1]];w.load.children[0].material=M(MATC[st],PLAST)}
   const f=follow(w.pts,pg.u);w.p.position.x=f.x;w.p.position.z=f.z;if(Math.abs(f.dx)+Math.abs(f.dz)>1e-4){const h=Math.atan2(f.dx,f.dz);w.p.rotation.y=pg.back?h+Math.PI:h}
   if(w.load)w.load.visible=w.both||!pg.back;anim(w.p,tm,'walk')});
  istPeople.concat(sollPeople,[packer2]).forEach(p=>anim(p,tm,'work'));anim(tlIst,tm,'sit');anim(tlSoll,tm,'sit');anim(driver,tm,'sit');
